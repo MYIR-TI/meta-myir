@@ -20,9 +20,9 @@ SRC_URI = " \
 		file://licenses/GPL-2 \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
-dirs755= "/usr \
+dirs755 = "/usr \
 		  /usr/lib \
 		  /usr/lib/systemd \
 		  /usr/lib/systemd/system \
@@ -35,9 +35,9 @@ do_install (){
 		install -m 0755 -d ${D}$d
 	done
 
-	install -m 0644 ${WORKDIR}/usr/lib/systemd/system/fac-burn-emmc.service ${D}/usr/lib/systemd/system 
+	install -m 0644 ${UNPACKDIR}/usr/lib/systemd/system/fac-burn-emmc.service ${D}/usr/lib/systemd/system 
 
-	install -m 0755 ${WORKDIR}/root/mfgimage/burn_emmc.sh ${D}/root/mfgimage
+	install -m 0755 ${UNPACKDIR}/root/mfgimage/burn_emmc.sh ${D}/root/mfgimage
 	
 	# Install boot files from myd-ym62x deploy directory if they exist
 	if [ -f ${DEPLOY_DIR_IMAGE}/../myd-ym62x/tiboot3-am62x-gp-evm.bin ]; then

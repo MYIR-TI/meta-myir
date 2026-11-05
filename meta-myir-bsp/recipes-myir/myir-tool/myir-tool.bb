@@ -12,7 +12,7 @@ SRC_URI = "file://etc/udhcpd.conf \
 	   file://LICENSE \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_install() {
 	install -d ${D}/usr/lib/locale/

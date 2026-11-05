@@ -3,7 +3,7 @@ DESCRIPTION = "Launcher for MYIR HMI Demo"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 
 
@@ -44,17 +44,17 @@ do_install:append() {
     install -d ${D}/usr/share/fonts/ttf/
 
 
-    install -m 644 ${WORKDIR}/usr/share/fonts/ttf/msyh.ttc ${D}/usr/share/fonts/ttf/msyh.ttc
+    install -m 644 ${UNPACKDIR}/usr/share/fonts/ttf/msyh.ttc ${D}/usr/share/fonts/ttf/msyh.ttc
     
 
-    if [ -f ${WORKDIR}/usr/bin/run_hmi.sh ]; then
-        install -m 755 ${WORKDIR}/usr/bin/run_hmi.sh ${D}${bindir}/run_hmi.sh
+    if [ -f ${UNPACKDIR}/usr/bin/run_hmi.sh ]; then
+        install -m 755 ${UNPACKDIR}/usr/bin/run_hmi.sh ${D}${bindir}/run_hmi.sh
     else
-        bbwarn "run_hmi.sh not found in ${WORKDIR}/usr/bin/"
+        bbwarn "run_hmi.sh not found in ${UNPACKDIR}/usr/bin/"
     fi
 
 
-    install -m 644 ${WORKDIR}/run_hmi.service ${D}${systemd_system_unitdir}/run_hmi.service
+    install -m 644 ${UNPACKDIR}/run_hmi.service ${D}${systemd_system_unitdir}/run_hmi.service
     
 
     if [ -f ${D}/opt/mxapp2/bin/mxapp2 ]; then
@@ -77,7 +77,7 @@ do_install:append() {
         bbnote "Installed mxapp2 from source directory ${S}"
     else
 
-        MXAPP2_FILE=$(find ${WORKDIR} -name "mxapp2" -type f 2>/dev/null | head -1)
+        MXAPP2_FILE=$(find ${UNPACKDIR} -name "mxapp2" -type f 2>/dev/null | head -1)
         if [ -n "${MXAPP2_FILE}" ]; then
             install -m 755 ${MXAPP2_FILE} ${D}${sbindir}/mxapp2
             bbnote "Installed mxapp2 from ${MXAPP2_FILE}"

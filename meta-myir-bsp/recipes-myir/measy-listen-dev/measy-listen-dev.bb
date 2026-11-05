@@ -10,11 +10,11 @@ SRC_URI = "file://MEasyListen-DEV \
 	   file://libmyir_code.so \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
-MEASYAGINGTEST_APP="MEasyListen-DEV"
+MEASYAGINGTEST_APP = "MEasyListen-DEV"
 
-dirs755= "/usr \
+dirs755 = "/usr \
           /usr/share \
       	  /usr/share/myir_testunit \
           /usr/lib \

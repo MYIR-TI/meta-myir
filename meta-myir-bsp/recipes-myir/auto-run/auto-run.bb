@@ -19,9 +19,9 @@ SRC_URI = " \
 		file://licenses/GPL-2 \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
-dirs755= "/usr \
+dirs755 = "/usr \
 		  /usr/bin \
 		  /usr/lib \
 		  /usr/lib/systemd \
@@ -39,12 +39,12 @@ do_install (){
 		install -m 0755 -d ${D}$d
 	done
 
-	install -m 0755 ${WORKDIR}/usr/bin/auto-run.sh ${D}/usr/bin
-	install -m 0755 ${WORKDIR}/usr/share/myir/Video/* ${D}/usr/share/myir/Video
-	install -m 0755 ${WORKDIR}/usr/share/myir/Music/* ${D}/usr/share/myir/Music
-	install -m 0755 ${WORKDIR}/usr/share/myir/Capture/* ${D}/usr/share/myir/Capture
-	install -m 0644 ${WORKDIR}/usr/lib/systemd/system/auto-run.service ${D}/usr/lib/systemd/system
-	install -m 0755 ${WORKDIR}/etc/profile ${D}/etc
+	install -m 0755 ${UNPACKDIR}/usr/bin/auto-run.sh ${D}/usr/bin
+	install -m 0755 ${UNPACKDIR}/usr/share/myir/Video/* ${D}/usr/share/myir/Video
+	install -m 0755 ${UNPACKDIR}/usr/share/myir/Music/* ${D}/usr/share/myir/Music
+	install -m 0755 ${UNPACKDIR}/usr/share/myir/Capture/* ${D}/usr/share/myir/Capture
+	install -m 0644 ${UNPACKDIR}/usr/lib/systemd/system/auto-run.service ${D}/usr/lib/systemd/system
+	install -m 0755 ${UNPACKDIR}/etc/profile ${D}/etc
 }
 
 FILES:${PN} = "\

@@ -5,11 +5,11 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 SRC_URI = "file://timezone.sh"
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_install() {
     install -d ${D}${sysconfdir}/profile.d
-    install -m 0755 ${WORKDIR}/timezone.sh ${D}${sysconfdir}/profile.d/
+    install -m 0755 ${UNPACKDIR}/timezone.sh ${D}${sysconfdir}/profile.d/
 }
 
 FILES:${PN} = "${sysconfdir}/profile.d/timezone.sh"

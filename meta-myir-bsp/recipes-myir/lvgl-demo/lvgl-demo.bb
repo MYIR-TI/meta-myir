@@ -28,7 +28,7 @@ SRC_URI += "file://usr/bin/run_lvgl.sh \
 			file://lv_drv_conf.h \
 		"
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_compile() {
     make
@@ -42,9 +42,9 @@ do_install() {
     install -d ${D}${sbindir}
     
     install -m 755 ${S}/lvgl_demo ${D}${sbindir}/lvgl_demo
-    install -m 755 ${WORKDIR}${bindir}/run_lvgl.sh ${D}${bindir}/run_lvgl.sh
+    install -m 755 ${UNPACKDIR}${bindir}/run_lvgl.sh ${D}${bindir}/run_lvgl.sh
 
-    install -m 644 ${WORKDIR}/run_lvgl.service ${D}${systemd_system_unitdir}/run_lvgl.service
+    install -m 644 ${UNPACKDIR}/run_lvgl.service ${D}${systemd_system_unitdir}/run_lvgl.service
 }
 
 SYSTEMD_PACKAGES = "${PN}"

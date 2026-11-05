@@ -15,9 +15,9 @@ SRC_URI = " \
 		file://licenses/GPL-2 \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
-dirs755= "/etc \
+dirs755 = "/etc \
 "
 
 do_install (){
@@ -25,8 +25,8 @@ do_install (){
 		install -m 0755 -d ${D}$d
 	done
 
-	install -m 0755 ${WORKDIR}/etc/fw_env.config ${D}/etc 
-	install -m 0755 ${WORKDIR}/etc/u-boot-initial-env ${D}/etc 
+	install -m 0755 ${UNPACKDIR}/etc/fw_env.config ${D}/etc 
+	install -m 0755 ${UNPACKDIR}/etc/u-boot-initial-env ${D}/etc 
 }
 
 FILES:${PN} = "\

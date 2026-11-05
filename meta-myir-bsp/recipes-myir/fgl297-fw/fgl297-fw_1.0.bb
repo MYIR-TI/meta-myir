@@ -14,7 +14,7 @@ do_install() {
 
        # Install and rename NXP Connectivity PCIE8997 firmware
        # Rename sduart8997_combo_v4.bin to sdiouart8997_combo_v4.bin
-       install -m 0644 ${WORKDIR}/firmware/sduart8997_combo_v4.bin ${D}${nonarch_base_libdir}/firmware/mrvl/sdiouart8997_combo_v4.bin
+       install -m 0644 ${UNPACKDIR}/firmware/sduart8997_combo_v4.bin ${D}${nonarch_base_libdir}/firmware/mrvl/sdiouart8997_combo_v4.bin
 }
 
 FILES:${PN} = " \

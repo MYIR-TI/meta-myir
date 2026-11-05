@@ -6,11 +6,11 @@ LIC_FILES_CHKSUM = "file://licenses/GPL-2;md5=94d55d512a9ba36caa9b7df079bae19f"
 PV = "0.1"
 PR = "v2"
 
-DEPENDS += "systemd myir-image-emmc"
+DEPENDS += "systemd"
 inherit systemd
 
-# Ensure image/boot files are built before we install them
-do_install[depends] += "myir-image-emmc:do_image_complete"
+# The eMMC target image is built separately with MACHINE=myd-ym62x;
+# this recipe reads its files from ${DEPLOY_DIR_IMAGE}/../myd-ym62x/.
 # Always run do_install to pick up updated image files
 do_install[nostamp] = "1"
 

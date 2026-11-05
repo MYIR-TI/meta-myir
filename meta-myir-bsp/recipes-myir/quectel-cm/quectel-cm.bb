@@ -6,7 +6,7 @@ SRCREV = "cab625effb8fe4f3ebf44599aa5071e70dc92cbb"
 S_BRANCH ?= "myd-ym62x"
 S_SRC ?= "git://github.com/MYIR-TI/quectel-cm.git;protocol=https"
 
-S = "${UNPACKDIR}/git"
+# S is set by oe-core to ${UNPACKDIR}/${BP}.
 
 SRC_URI = "${S_SRC};branch=${S_BRANCH} \
 "

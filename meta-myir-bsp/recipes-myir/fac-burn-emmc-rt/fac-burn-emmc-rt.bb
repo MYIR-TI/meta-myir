@@ -6,9 +6,11 @@ LIC_FILES_CHKSUM = "file://licenses/GPL-2;md5=94d55d512a9ba36caa9b7df079bae19f"
 PV = "0.1"
 PR = "v1"
 
-DEPENDS += "systemd myir-image-emmc"
+DEPENDS += "systemd"
 inherit systemd
 
+# The eMMC target image is built separately with MACHINE=myd-ym62x-rt;
+# this recipe reads its files from ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/.
 # Always run do_install to pick up updated image files
 do_install[nostamp] = "1"
 
@@ -77,5 +79,9 @@ FILES:${PN} = "\
 SYSTEMD_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "fac-burn-emmc-rt.service"
 SYSTEMD_AUTO_ENABLE = "enable"
+
+# The embedded WIC image is a binary file that may contain build path
+# references; this does not affect flashing.
+INSANE_SKIP:${PN} += "buildpaths"
 
 

@@ -1,0 +1,13 @@
+[Unit]
+Description=Temperature Control Service
+After=network-online.target systemd-udev-settle.service multi-user.target
+[Service]
+Type=simple
+ExecStart=/usr/bin/auto-run.sh
+StandardOutput=tty
+StandardOutput=append:/dev/ttyS0
+StandardError=append:/dev/ttyS0
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -12,6 +12,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 SRC_URI = "git://github.com/MYiR-Dev/mxapp.git;protocol=https;branch=hmi2.0-am62x-qt6 \
            file://usr/share/fonts/ttf/msyh.ttc \
            file://usr/bin/run_hmi.sh \
+           file://usr/bin/wait-weston.sh \
            file://run_hmi.service \
 "
 
@@ -52,6 +53,8 @@ do_install:append() {
     else
         bbwarn "run_hmi.sh not found in ${UNPACKDIR}/usr/bin/"
     fi
+
+    install -m 755 ${UNPACKDIR}/usr/bin/wait-weston.sh ${D}${bindir}/wait-weston.sh
 
 
     install -m 644 ${UNPACKDIR}/run_hmi.service ${D}${systemd_system_unitdir}/run_hmi.service

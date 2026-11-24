@@ -1,0 +1,13 @@
+[Unit]
+Description=Unbind fbcon from the LCD framebuffer
+DefaultDependencies=no
+After=psplash-start@fb0.service
+Before=emptty.service multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for v in /sys/class/vtconsole/vtcon*; do if grep -q "frame buffer device" "$v/name" 2>/dev/null; then echo 0 > "$v/bind"; fi; done'
+
+[Install]
+WantedBy=sysinit.target

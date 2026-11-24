@@ -1,0 +1,10 @@
+# Hide the VT cursor on the LCD.  VT/fbcon text is kept off the LCD by
+# disable-fbcon.service (fbcon is unbound from the framebuffer after
+# psplash starts); do not use fbcon=map:1 here.
+optargs=vt.global_cursor_default=0
+
+# Optional device-tree overlays, applied by U-Boot get_overlay_mmc.
+# Uncomment the panel variant in use:
+#name_overlays=myir/myd-am62x-lvds1.dtbo
+#name_overlays=myir/myd-am62x-lvds0.dtbo
+#name_overlays=myir/myd-am62x-dual-lvds.dtbo

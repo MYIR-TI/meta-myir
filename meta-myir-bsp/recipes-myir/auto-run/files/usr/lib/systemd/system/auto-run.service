@@ -1,6 +1,8 @@
 [Unit]
 Description=Temperature Control Service
-After=network-online.target systemd-udev-settle.service multi-user.target
+# PN/SN parsing only needs the local EEPROM; do not wait for
+# network-online (DHCP can take minutes) or the deprecated udev-settle.
+After=systemd-udevd.service
 [Service]
 Type=simple
 ExecStart=/usr/bin/auto-run.sh

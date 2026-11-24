@@ -11,6 +11,7 @@ inherit systemd
 
 SRC_URI = " \
 		file://etc/fw_env.config \
+		file://etc/fw_env_sd.config \
 		file://etc/u-boot-initial-env \
 		file://licenses/GPL-2 \
 "
@@ -25,8 +26,12 @@ do_install (){
 		install -m 0755 -d ${D}$d
 	done
 
-	install -m 0755 ${UNPACKDIR}/etc/fw_env.config ${D}/etc 
-	install -m 0755 ${UNPACKDIR}/etc/u-boot-initial-env ${D}/etc 
+	# Default config targets the eMMC (mmc0).  On SD boot use
+	# `fw_printenv -c /etc/fw_env_sd.config` (mmc1, see U-Boot
+	# CONFIG_ENV_MMC_DEVICE_INDEX=1).
+	install -m 0644 ${UNPACKDIR}/etc/fw_env.config ${D}/etc/fw_env.config
+	install -m 0644 ${UNPACKDIR}/etc/fw_env_sd.config ${D}/etc/fw_env_sd.config
+	install -m 0755 ${UNPACKDIR}/etc/u-boot-initial-env ${D}/etc
 }
 
 FILES:${PN} = "\

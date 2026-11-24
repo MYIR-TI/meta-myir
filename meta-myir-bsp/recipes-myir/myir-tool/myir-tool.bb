@@ -6,6 +6,7 @@ SRC_URI = "file://etc/udhcpd.conf \
 	   file://etc/myir_test \
 	   file://etc/myir_test/wifi_ap_sta \
 	   file://usr/sbin \
+	   file://usr/bin \
 	   file://usr/lib/locale/zh_CN \
 	   file://usr/lib/locale/en_US \
 	   file://usr/lib/locale/en_GB \
@@ -17,6 +18,7 @@ S = "${UNPACKDIR}"
 do_install() {
 	install -d ${D}/usr/lib/locale/
 	install -d ${D}/usr/sbin/
+	install -d ${D}/usr/bin/
 	install -d ${D}/etc/
 	install -d ${D}/etc/myir_test/
 	install -d ${D}/etc/myir_test/wifi_ap_sta/
@@ -28,6 +30,7 @@ do_install() {
 	install -m 755 ${S}/etc/myir_test/wifi_on_ap ${D}/etc/myir_test/wifi_on_ap
 	install -m 755 ${S}/etc/myir_test/wifi_ap_sta/* ${D}/etc/myir_test/wifi_ap_sta/
 	install -m 755 ${S}/usr/sbin/* ${D}/usr/sbin/
+	install -m 755 ${S}/usr/bin/has-gpu ${D}/usr/bin/has-gpu
 	cp -r ${S}/usr/lib/locale/zh_CN ${D}/usr/lib/locale/
 	cp -r ${S}/usr/lib/locale/en_US ${D}/usr/lib/locale/
    	cp -r ${S}/usr/lib/locale/en_GB ${D}/usr/lib/locale/
@@ -41,6 +44,7 @@ FILES:${PN} = "/etc/myir_test/myir_audio_play \
 	       /etc/ \
 	       /usr/sbin/* \
 	       /usr/sbin/framebuffer_test \
+	       /usr/bin/has-gpu \
 	       /usr/lib/locale/zh_CN/* \
 	       /usr/lib/locale/en_US/* \
 	       /usr/lib/locale/en_GB/* \

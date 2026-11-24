@@ -1,0 +1,18 @@
+#!/bin/sh
+# Return 0 when the board has a usable GPU, 1 otherwise.
+#
+# The GPU node is nested under bus@f0000.  MYIR DTS keeps the TI model/
+# compatible strings, so do not use those to detect the board.
+gpu=/proc/device-tree/bus@f0000/gpu@fd00000
+
+if [ -e "$gpu" ]; then
+    # AM6231 sets status = "disabled"; AM6252/AM6254 leave it enabled
+    # (no status property).
+    [ "$(cat "$gpu/status" 2>/dev/null)" != "disabled" ]
+    exit $?
+fi
+
+# Fallback when the DTB does not expose the node: AM6231 is single-core
+# without GPU, AM6252/AM6254 are multi-core with GPU.
+cores=$(grep -c '^processor' /proc/cpuinfo)
+[ "${cores:-0}" -ge 2 ]

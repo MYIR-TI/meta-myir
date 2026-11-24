@@ -23,6 +23,30 @@ IMAGE_INSTALL += " \
     xz \
 "
 
+# Basic remote-access and debug tools only.  No product UI: hmi (mxapp2),
+# lvgl-demo, ti-apps-launcher and docker are intentionally absent;
+# psplash is kept for a sane boot screen.
+IMAGE_INSTALL += " \
+    openssh \
+    openssh-ssh \
+    openssh-scp \
+    openssh-sftp \
+    openssh-sftp-server \
+    openssh-keygen \
+    openssh-sshd \
+    systemd-analyze \
+    iproute2-ss \
+    strace \
+    gdb \
+    gdbserver \
+    ltrace \
+    perf \
+    myir-tool \
+    libubootenv-bin \
+    fw-env-emmc \
+    psplash \
+"
+
 # The burn environment is transient and does not need extra free space.
 IMAGE_OVERHEAD_FACTOR = "1.1"
 IMAGE_ROOTFS_EXTRA_SPACE = "0"

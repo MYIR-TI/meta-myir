@@ -3,6 +3,12 @@ DESCRIPTION = "MYIR YM62x 3.0.0 eMMC product image based on TI SDK 12.01"
 
 require recipes-core/images/tisdk-base-image.bb
 
+# Generate the Qt6 SDK integration files (qt.conf, environment-setup.d/qt6.sh,
+# Qt6Toolchain.cmake).  Without this the image SDK only has the Qt host tools
+# and Qt Creator cannot recognise the target Qt (qmake -query QT_ARCH is
+# Unknown, OE_QMAKE_* variables are missing).
+inherit populate_sdk_qt6_base
+
 LICENSE = "MIT"
 COMPATIBLE_MACHINE = "ti-soc"
 
@@ -24,6 +30,7 @@ IMAGE_INSTALL += " \
     ti-gst-utils \
     v4l-utils \
     hmi \
+    lvgl-demo \
     myir-tool \
     timezone-setup \
     psplash \
@@ -41,6 +48,7 @@ IMAGE_INSTALL += " \
     sudo \
     watchdog \
     mmc-utils \
+    iproute2-ss \
     irqbalance \
     libubootenv-bin \
     kexec-tools \
@@ -85,7 +93,50 @@ IMAGE_INSTALL += " \
     ti-apps-launcher \
 "
 
-# The TI full image pulls docker; the MYIR product image does not need it.
-IMAGE_INSTALL:remove = "docker"
+# OpenSSH client + sshd replaces dropbear (removed in packagegroup-arago-base).
+IMAGE_INSTALL += " \
+    openssh \
+    openssh-ssh \
+    openssh-scp \
+    openssh-sftp \
+    openssh-sftp-server \
+    openssh-keygen \
+    openssh-sshd \
+"
+
+# Docker engine (docker-moby).  Requires CONFIG_NAMESPACES/CGROUPS/
+# OVERLAY_FS in the kernel; docker.service/docker.socket are enabled by
+# the package itself.  Burn images stay without docker.
+IMAGE_INSTALL += " \
+    docker-moby \
+"
+
+# Qt6 host tools for the image SDK: qmake6, moc, rcc, uic, qmlcachegen.
+# meta-qt6 only adds these through populate_sdk_qt6, which is used by
+# meta-toolchain-qt6 but not by image SDKs.
+TOOLCHAIN_HOST_TASK:append = " nativesdk-packagegroup-qt6-toolchain-host-essentials"
+
+# Boot-time analysis helper (systemd-analyze blame / critical-chain) and
+# the service that unbinds fbcon from the LCD after psplash has started.
+IMAGE_INSTALL += " \
+    systemd-analyze \
+    fbcon-off \
+"
+
+# systemd-networkd-wait-online can block network-online.target for minutes
+# while DHCP comes up; docker/strongswan pull network-online and then delay
+# multi-user.target (and everything ordered after it).  networkd brings the
+# interface up on its own, so mask the wait-online helper.
+myir_mask_wait_online() {
+    ln -sf /dev/null ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/systemd-networkd-wait-online.service
+}
+ROOTFS_POSTPROCESS_COMMAND:append = " myir_mask_wait_online;"
+
+# Do not run a getty on tty1: its login prompt is drawn on the LCD through
+# fbcon and covers the boot splash.  Serial gettys stay available.
+myir_disable_tty1_getty() {
+    ln -sf /dev/null ${IMAGE_ROOTFS}${sysconfdir}/systemd/system/getty@tty1.service
+}
+ROOTFS_POSTPROCESS_COMMAND:append = " myir_disable_tty1_getty;"
 
 export IMAGE_BASENAME = "myir-image-emmc"

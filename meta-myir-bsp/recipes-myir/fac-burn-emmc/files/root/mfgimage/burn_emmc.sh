@@ -130,7 +130,7 @@ check_rootfs(){
     rootfs_hostname=`cat /run/media/mmcblk0p2/etc/hostname`
     echo_fun "rootfs_hostname:$rootfs_hostname"
 
-    if [ x"$rootfs_hostname" != x"myd-ym62x" ];then
+    if [ x"$rootfs_hostname" != x"myd-ym62x" ] && [ x"$rootfs_hostname" != x"myd-ym62x-emmc" ];then
        echo_fun "hostname not equal"
        reboot
     else

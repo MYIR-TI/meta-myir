@@ -9,8 +9,8 @@ PR = "v1"
 DEPENDS += "systemd"
 inherit systemd
 
-# The eMMC target image is built separately with MACHINE=myd-ym62x-rt;
-# this recipe reads its files from ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/.
+# The eMMC target image is built separately with MACHINE=myd-ym62x-rt-emmc;
+# this recipe reads its files from ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt-emmc/.
 # Always run do_install to pick up updated image files
 do_install[nostamp] = "1"
 
@@ -39,30 +39,37 @@ do_install (){
 
 	install -m 0755 ${UNPACKDIR}/root/mfgimage/burn_emmc.sh ${D}/root/mfgimage
 	
-	# Install boot files from myd-ym62x-rt deploy directory if they exist
-	if [ -f ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/tiboot3-am62x-gp-evm.bin ]; then
-		install -m 0755 ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/tiboot3-am62x-gp-evm.bin ${D}/root/mfgimage/tiboot3.bin
+	# Prefer the canonical myd-ym62x-rt-emmc deploy directory, fall back to
+	# the myd-ym62x-rt alias for existing local builds.
+	rt_deploy="${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt-emmc"
+	[ -d "$rt_deploy" ] || rt_deploy="${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt"
+	rt_wic="$rt_deploy/myir-image-rt-emmc-myd-ym62x-rt-emmc.rootfs.wic"
+	[ -f "$rt_wic" ] || rt_wic="$rt_deploy/myir-image-rt-emmc-myd-ym62x-rt.rootfs.wic"
+
+	# Install boot files from the RT eMMC deploy directory if they exist
+	if [ -f "$rt_deploy/tiboot3-am62x-gp-evm.bin" ]; then
+		install -m 0755 "$rt_deploy/tiboot3-am62x-gp-evm.bin" ${D}/root/mfgimage/tiboot3.bin
 	else
-		bbwarn "Boot file not found: ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/tiboot3-am62x-gp-evm.bin"
+		bbwarn "Boot file not found: $rt_deploy/tiboot3-am62x-gp-evm.bin"
 	fi
-	if [ -f ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/tispl.bin ]; then
-		install -m 0755 ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/tispl.bin ${D}/root/mfgimage
+	if [ -f "$rt_deploy/tispl.bin" ]; then
+		install -m 0755 "$rt_deploy/tispl.bin" ${D}/root/mfgimage
 	else
-		bbwarn "Boot file not found: ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/tispl.bin"
+		bbwarn "Boot file not found: $rt_deploy/tispl.bin"
 	fi
-	if [ -f ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/u-boot.img ]; then
-		install -m 0755 ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/u-boot.img ${D}/root/mfgimage
+	if [ -f "$rt_deploy/u-boot.img" ]; then
+		install -m 0755 "$rt_deploy/u-boot.img" ${D}/root/mfgimage
 	else
-		bbwarn "Boot file not found: ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/u-boot.img"
+		bbwarn "Boot file not found: $rt_deploy/u-boot.img"
 	fi
-	
-	# Install rootfs wic image from myd-ym62x-rt deploy directory
+
+	# Install rootfs wic image from the RT eMMC deploy directory
 	# Remove old file first to ensure it's updated
-	if [ -f ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/myir-image-rt-emmc-myd-ym62x-rt.rootfs.wic ]; then
+	if [ -f "$rt_wic" ]; then
 		rm -f ${D}/root/mfgimage/rootfs.wic
-		install -m 0755 ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/myir-image-rt-emmc-myd-ym62x-rt.rootfs.wic ${D}/root/mfgimage/rootfs.wic
+		install -m 0755 "$rt_wic" ${D}/root/mfgimage/rootfs.wic
 	else
-		bbwarn "WIC image not found: ${DEPLOY_DIR_IMAGE}/../myd-ym62x-rt/myir-image-rt-emmc-myd-ym62x-rt.rootfs.wic"
+		bbwarn "WIC image not found: $rt_wic"
 	fi
 }
 

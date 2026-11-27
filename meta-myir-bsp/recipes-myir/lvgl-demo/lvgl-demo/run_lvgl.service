@@ -7,7 +7,7 @@ Type=simple
 # Only start on boards without a GPU (AM6231); AM6252/AM6254 run
 # run_hmi.service instead.
 ExecCondition=/bin/sh -c '! /usr/bin/has-gpu'
-ExecStartPre=/bin/sh -c 'pkill -9 psplash || true'
+ExecStartPre=/bin/sh -c '/usr/bin/psplash-write QUIT 2>/dev/null || pkill -9 psplash 2>/dev/null || true'
 ExecStart=/bin/sh -c '/usr/sbin/lvgl_demo'
 
 StandardOutput=journal

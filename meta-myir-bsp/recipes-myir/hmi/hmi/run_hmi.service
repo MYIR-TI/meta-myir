@@ -11,7 +11,10 @@ ExecCondition=/usr/bin/has-gpu
 Environment="WAYLAND_DISPLAY=wayland-1"
 Environment="XDG_RUNTIME_DIR=/run/user/1000"
 Environment="GALLIUM_DRIVER=pvr"
-ExecStartPre=/bin/sh -c 'pkill -9 psplash || true'
+# Clear stale framebuffer content before mxapp2 starts.  This is a
+# best-effort clear of the fbdev node; weston owns the DRM scanout.
+ExecStartPre=/bin/sh -c 'dd if=/dev/zero of=/dev/fb0 bs=4096 count=2048 2>/dev/null || true'
+ExecStartPre=/bin/sh -c '/usr/bin/psplash-write QUIT 2>/dev/null || pkill -9 psplash 2>/dev/null || true'
 ExecStartPre=/usr/bin/wait-weston.sh
 ExecStartPre=/bin/bash -c 'count=0; until [ -S "/run/user/1000/wayland-1" ] || [ $count -gt 30 ]; do sleep 1; count=$((count+1)); done'
 ExecStart=/bin/sh -c '/usr/sbin/mxapp2 -platform wayland-egl'

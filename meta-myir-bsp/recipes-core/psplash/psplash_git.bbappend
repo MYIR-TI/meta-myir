@@ -41,3 +41,11 @@ do_configure:prepend() {
     sed -i 's/^#define PSPLASH_BAR_BACKGROUND_COLOR .*/#define PSPLASH_BAR_BACKGROUND_COLOR 0x00,0x00,0x00/' ${S}/psplash-colors.h
     sed -i 's/^#define PSPLASH_BAR_COLOR .*/#define PSPLASH_BAR_COLOR 0xff,0xff,0xff/' ${S}/psplash-colors.h
 }
+
+# The boot progress bar is disabled by default.  To enable it, comment out
+# the PACKAGECONFIG:remove line below.
+PACKAGECONFIG:remove = "progress-bar"
+
+# Alternatively, uncomment the following line to make the intent explicit,
+# and also comment out the PACKAGECONFIG:remove line above.
+# PACKAGECONFIG:append = " progress-bar"

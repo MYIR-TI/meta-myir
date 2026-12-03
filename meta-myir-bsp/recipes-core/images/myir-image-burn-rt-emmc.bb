@@ -9,6 +9,16 @@ COMPATIBLE_MACHINE = "ti-soc"
 IMAGE_FSTYPES += "wic"
 IMAGE_FSTYPES:remove = "cpio.xz"
 
+# Kernel Image/DTB/FIT are copied into the bootfs FAT partition by WIC.
+# Keep them out of the rootfs /boot directory and make sure the deploy
+# artifacts exist before the WIC image is assembled.
+do_image_wic[depends] += "virtual/kernel:do_deploy ti-kernel-fitimage:do_deploy"
+
+myir_bootfs_cleanup() {
+    rm -rf ${IMAGE_ROOTFS}/boot/Image* ${IMAGE_ROOTFS}/boot/dtb ${IMAGE_ROOTFS}/boot/fitImage* ${IMAGE_ROOTFS}/boot/EFI
+}
+ROOTFS_POSTPROCESS_COMMAND:append = " myir_bootfs_cleanup;"
+
 IMAGE_INSTALL += " \
     fac-burn-emmc-rt \
     ti-test \

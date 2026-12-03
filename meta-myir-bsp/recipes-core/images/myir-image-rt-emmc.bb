@@ -14,6 +14,16 @@ COMPATIBLE_MACHINE = "ti-soc"
 
 IMAGE_FSTYPES += "wic"
 IMAGE_FSTYPES:remove = "cpio.xz"
+
+# Kernel Image/DTB/FIT are copied into the bootfs FAT partition by WIC.
+# Keep them out of the rootfs /boot directory and make sure the deploy
+# artifacts exist before the WIC image is assembled.
+do_image_wic[depends] += "virtual/kernel:do_deploy ti-kernel-fitimage:do_deploy"
+
+myir_bootfs_cleanup() {
+    rm -rf ${IMAGE_ROOTFS}/boot/Image* ${IMAGE_ROOTFS}/boot/dtb ${IMAGE_ROOTFS}/boot/fitImage* ${IMAGE_ROOTFS}/boot/EFI
+}
+ROOTFS_POSTPROCESS_COMMAND:append = " myir_bootfs_cleanup;"
 IMAGE_FEATURES += "package-management splash"
 
 DEFAULT_TIMEZONE = "Asia/Shanghai"
@@ -91,6 +101,16 @@ IMAGE_INSTALL += " \
 # analytics-demo-data (~306M).
 IMAGE_INSTALL += " \
     ti-apps-launcher \
+"
+
+# NXP 88W8997 Bluetooth firmware for btnxpuart.  linux-firmware ships the
+# driver's legacy fallback names (uartuart8997_bt_v4.bin / uartuart8987_bt.bin);
+# btnxpuart requests the new names first and falls back to these when absent.
+# helper_uart_3000000.bin is needed for the initial firmware download.
+IMAGE_INSTALL += " \
+    linux-firmware-nxp8997-common \
+    linux-firmware-nxp8987-sdio \
+    myir-wifi-modules \
 "
 
 # OpenSSH client + sshd replaces dropbear (removed in packagegroup-arago-base).

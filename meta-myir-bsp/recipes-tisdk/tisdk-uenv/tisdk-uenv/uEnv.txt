@@ -4,7 +4,11 @@
 optargs=vt.global_cursor_default=0
 
 # Optional device-tree overlays, applied by U-Boot get_overlay_mmc.
-# Uncomment the panel variant in use:
-#name_overlays=myir/myd-am62x-lvds1.dtbo
-#name_overlays=myir/myd-am62x-lvds0.dtbo
+# Single panel, connector J6:
+#name_overlays=myir/myd-am62x-lvds-j6.dtbo
+# Two mirrored panels (needs the clone-mode patch):
+#name_overlays=myir/myd-am62x-lvds-clone.dtbo
+# One dual-link panel:
 #name_overlays=myir/myd-am62x-dual-lvds.dtbo
+# HDMI audio:
+#name_overlays=myir/myd-am62x-hdmi-audio.dtbo

@@ -2,7 +2,8 @@
 # and Bourne compatible shells (bash(1), ksh(1), ash(1), ...).
 
 PATH="/usr/local/bin:/usr/bin:/bin"
-[ "$TERM" ] || TERM="vt100"	# Basic terminal capab. For screen etc.
+# Use xterm for all login shells: serial getty, SSH/Xshell/MobaXterm, etc.
+TERM="xterm"
 
 # Add /sbin & co to $PATH for the root user
 [ "$HOME" != "/root" ] || PATH=$PATH:/usr/local/sbin:/usr/sbin:/sbin
@@ -72,7 +73,7 @@ fi
 export LANG=en_US.UTF-8  
 export LC_ALL=en_US.UTF-8
 export PATH PS1 OPIEDIR QPEDIR QTDIR EDITOR TERM
-amixer set Headphone 100% > /dev/null 2>&1
+# Mixer defaults are restored from /var/lib/alsa/asound.state by alsa-restore.service.
 umask 022
 
 # Weston runs as user weston (uid 1000).  Export the absolute socket path for

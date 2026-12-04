@@ -1,0 +1,27 @@
+MYIR meta-myir layer for the MYD-YM62X SDK 3.0.0
+================================================
+
+This repository contains the MYIR-specific Yocto layers for the
+MYD-YM62X (TI AM62x) SDK 3.0.0, based on TI Processor SDK Linux
+12.01.00.05.03 and Yocto Wrynose 6.0.
+
+Layers
+------
+
+  meta-myir-bsp   Machine configuration, image recipes, WIC templates and
+                  bbappends for U-Boot, the kernel, psplash and Qt.
+
+Usage
+-----
+
+Add meta-myir-bsp to BBLAYERS after the TI layers it depends on:
+
+  meta-ti, meta-arago, meta-tisdk, meta-openembedded, oe-core, ...
+
+The layer is pinned by the MYIR oe-layersetup configuration for the
+12.01.00.05.03 release.
+
+License
+-------
+
+MIT; see COPYING.MIT.

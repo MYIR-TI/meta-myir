@@ -124,12 +124,26 @@ IMAGE_INSTALL += " \
     openssh-sshd \
 "
 
-# Docker engine (docker-moby).  Requires CONFIG_NAMESPACES/CGROUPS/
-# OVERLAY_FS in the kernel; docker.service/docker.socket are enabled by
-# the package itself.  Burn images stay without docker.
+# RT BT startup: keep btnxpuart out of the early boot and let bt-init.service
+# load it after the combo WiFi firmware is active.  BlueZ must not auto-enable
+# hci0 before that service has brought the controller up.
 IMAGE_INSTALL += " \
-    docker-moby \
+    bt-init \
 "
+
+myir_bt_policy() {
+    if [ -f ${IMAGE_ROOTFS}${sysconfdir}/bluetooth/main.conf ]; then
+        sed -i 's/^[# ]*AutoEnable=.*/AutoEnable=false/' \
+            ${IMAGE_ROOTFS}${sysconfdir}/bluetooth/main.conf
+        grep -q '^AutoEnable=false' ${IMAGE_ROOTFS}${sysconfdir}/bluetooth/main.conf || \
+            sed -i '/^\[Policy\]/a AutoEnable=false' \
+                ${IMAGE_ROOTFS}${sysconfdir}/bluetooth/main.conf
+    fi
+}
+ROOTFS_POSTPROCESS_COMMAND:append = " myir_bt_policy;"
+
+# Docker is intentionally not installed in RT images: ti_rt.config disables
+# the cgroup/netfilter features docker needs, so dockerd cannot initialize.
 
 # Qt6 host tools for the image SDK: qmake6, moc, rcc, uic, qmlcachegen.
 # meta-qt6 only adds these through populate_sdk_qt6, which is used by

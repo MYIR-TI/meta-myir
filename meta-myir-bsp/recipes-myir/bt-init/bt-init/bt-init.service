@@ -1,0 +1,13 @@
+[Unit]
+Description=Power on NXP 88W8997 Bluetooth after WiFi combo FW ready
+After=bluetooth.service
+Wants=bluetooth.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/bt-init.sh
+RemainAfterExit=yes
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

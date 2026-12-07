@@ -33,6 +33,25 @@ IMAGE_INSTALL += " \
     xz \
 "
 
+# Firmware parity with the product images, so the SD boot/burn environment
+# does not look like a broken BSP when the WiFi/BT/connectivity stack probes.
+IMAGE_INSTALL += " \
+    fgl297-fw \
+    linux-firmware-nxp8997-common \
+    linux-firmware-nxp8987-sdio \
+    linux-firmware-ibt-18 \
+    linux-firmware-iwlwifi-3160-17 \
+    linux-firmware-iwlwifi-8000c \
+    linux-firmware-iwlwifi-8265 \
+    linux-firmware-iwlwifi-9260 \
+    myir-wifi-modules \
+    wireless-regdb-static \
+    wl18xx-fw \
+    wl18xx-target-scripts \
+    wlconf \
+    cc33xx-fw \
+"
+
 # Basic remote-access and debug tools only.  No product UI: hmi (mxapp2),
 # lvgl-demo, ti-apps-launcher and docker are intentionally absent;
 # psplash is kept for a sane boot screen.

@@ -1,20 +1,63 @@
 #!/bin/sh
-killall hostapd udhcpd 2>/dev/null
-sleep 1
-iw dev wlan0_ap del 2>/dev/null
-iw dev wlan0 interface add wlan0_ap type __ap
-ifconfig wlan0_ap up
+# AP/STA coexistence: mlan0 STA + mlan0_ap AP + NAT (verified on myd-ym62x-emmc)
+# order: STA first, then AP (mwifiex single-radio requires this)
+# 用法: wifi_ap_sta_test [-h] [-ssid <SSID>] [-passwd <PASSWORD>]
+
+SSID=${SSID:-MYIR-TEST}
+PASSWD=${PASSWD:-myir.tech}
+WLAN=mlan0
+AP_IF=mlan0_ap
+AP_IP=192.168.50.1
+WPA_CONF=/etc/wpa_supplicant/wpa_supplicant-${WLAN}.conf
+AP_DIR=/etc/myir_test/wifi_ap_sta
+
+usage(){
+    echo "Usage: $0 [-h] [-ssid <SSID>] [-passwd <PASSWORD>]"
+    echo "  AP/STA 共存: ${WLAN} 先连外部 AP(STA)，再建 ${AP_IF} 开热点(AP)"
+    echo "  AP: MYD-YM62X-TEST${AP_IP}，2.4G ch6，开放；DHCP 192.168.50.100-200"
+}
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        -h|--help) usage; exit 0;;
+        -ssid) SSID=$2; shift;;
+        -passwd) PASSWD=$2; shift;;
+    esac
+    shift
+done
+
+echo "--- 1. STA: ${WLAN} -> ${SSID}"
+killall wpa_supplicant udhcpc hostapd udhcpd 2>/dev/null
+sleep 2
+ip addr flush dev ${WLAN} 2>/dev/null
+ip addr flush dev ${AP_IF} 2>/dev/null
+iw dev ${AP_IF} del 2>/dev/null
+iw dev ${WLAN} set type managed 2>/dev/null
+wpa_supplicant -D nl80211 -i ${WLAN} -c ${WPA_CONF} -B 2>/dev/null
 sleep 3
-ifconfig wlan0_ap 192.168.10.1 netmask 255.255.255.0
-hostapd -B ./hostapd.conf &
-sleep 5
-udhcpd -f ./udhcpd.conf &
-sleep 5
+ifconfig ${WLAN} up
+sleep 1
+udhcpc -i ${WLAN} -q -n 2>/dev/null
+iw dev ${WLAN} link 2>/dev/null | head -3
+
+echo "--- 2. AP: ${AP_IF} -> ${AP_IP}"
+iw reg set CN 2>/dev/null
+iw dev ${WLAN} interface add ${AP_IF} type __ap
+ifconfig ${AP_IF} up
+sleep 1
+ifconfig ${AP_IF} ${AP_IP} netmask 255.255.255.0
+hostapd -B ${AP_DIR}/hostapd.conf
+sleep 2
+udhcpd ${AP_DIR}/udhcpd.conf
+
+echo "--- 3. NAT: 192.168.50.0/24 -> ${WLAN}"
 echo 1 > /proc/sys/net/ipv4/ip_forward
-iptables -t nat -F
-iptables -F
-iptables -t nat -A POSTROUTING -s 192.168.10.0/24 -o wlan0 -j MASQUERADE
-iptables -A FORWARD -i wlan0_ap -o wlan0 -j ACCEPT
-iptables -A FORWARD -i wlan0 -o wlan0_ap -m state --state RELATED,ESTABLISHED -j ACCEPT
-ifconfig wlan0
-ifconfig wlan0_ap
+iptables -t nat -A POSTROUTING -s 192.168.50.0/24 -o ${WLAN} -j MASQUERADE
+iptables -A FORWARD -i ${AP_IF} -o ${WLAN} -j ACCEPT
+iptables -A FORWARD -i ${WLAN} -o ${AP_IF} -m state --state RELATED,ESTABLISHED -j ACCEPT
+
+echo "--- 4. status"
+iw dev ${WLAN} link 2>/dev/null | head -4
+ip -br addr show ${WLAN} 2>/dev/null
+ip -br addr show ${AP_IF} 2>/dev/null
+ps aux | grep -E "hostapd|udhcpd|wpa_supplicant" | grep -v grep

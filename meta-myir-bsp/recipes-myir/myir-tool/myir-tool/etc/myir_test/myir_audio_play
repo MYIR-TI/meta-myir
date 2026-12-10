@@ -1,2 +1,2 @@
 #!/bin/sh
-aplay /usr/share/myir/Music/song.mp3
+aplay /usr/share/myir/Music/song.wav

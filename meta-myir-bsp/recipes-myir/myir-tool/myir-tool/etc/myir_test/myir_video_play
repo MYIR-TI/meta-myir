@@ -2,6 +2,7 @@
 export XDG_RUNTIME_DIR=/run/user/1000
 export WAYLAND_DISPLAY=wayland-1
 chmod 666 /run/user/1000/wayland-1
+killall mxapp2 2>/dev/null
 gst-play-1.0 /usr/share/myir/Video/myir.mp4 \
   --videosink=waylandsink \
   --audiosink="alsasink device=hw:0,0"

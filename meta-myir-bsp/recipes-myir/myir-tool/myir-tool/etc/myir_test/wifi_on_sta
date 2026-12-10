@@ -1,14 +1,25 @@
 #!/usr/bin/env sh
+clean_wifi(){
+    killall wpa_supplicant udhcpc hostapd udhcpd 2>/dev/null
+    sleep 2
+    ip addr flush dev mlan0 2>/dev/null
+    ip addr flush dev mlan0_ap 2>/dev/null
+    iw dev mlan0_ap del 2>/dev/null
+iw dev mlan0 set type managed 2>/dev/null
+    iptables -t nat -F 2>/dev/null
+    iptables -F 2>/dev/null
+    sleep 1
+}
 
 
 SSID=
 PASSWD=
-WLAN=wlan0
+WLAN=mlan0
 WPA_FILE=/etc/wpa_supplicant/wpa_supplicant-${WLAN}.conf
 DRIVER_NAME=nl80211
 
 usage(){
-    echo "Usage: ./ifup_wifi_sta [-ssid wifi_sta_name] [-passwd wifi_sta_passwd] [-driver nl80211 or wext]"
+    echo "Usage: ./ifup_wifi_sta [-ssid wifi_sta_name] [-passwd wifi_sta_passwd] [-driver nl80211(默认，mwifiex 用这个)]"
 }
 
 clean_stage(){
@@ -102,6 +113,7 @@ obtain_dns(){
 
 
 parse_input_info $@
+clean_wifi
 clean_stage
 enable_wifi
 connect_wifi

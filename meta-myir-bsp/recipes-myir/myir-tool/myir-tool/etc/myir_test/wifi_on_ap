@@ -1,10 +1,21 @@
 #!/usr/bin/env sh
+clean_wifi(){
+    killall wpa_supplicant udhcpc hostapd udhcpd 2>/dev/null
+    sleep 2
+    ip addr flush dev mlan0 2>/dev/null
+    ip addr flush dev mlan0_ap 2>/dev/null
+    iw dev mlan0_ap del 2>/dev/null
+iw dev mlan0 set type managed 2>/dev/null
+    iptables -t nat -F 2>/dev/null
+    iptables -F 2>/dev/null
+    sleep 1
+}
 
 ETH=eth0
-WLAN=wlan0
+WLAN=mlan0
 WLAN_IP=192.168.10.1
-DHCP_FILE=/etc/udhcpd.conf
-HOSTAPD_FILE=/etc/hostapd.conf
+DHCP_FILE=/etc/myir_test/wifi_ap_conf/udhcpd.conf
+HOSTAPD_FILE=/etc/myir_test/wifi_ap_conf/hostapd.conf
 
 clean_stage(){
     killall udhcpc
@@ -34,6 +45,7 @@ enable_wifi(){
 
 enable_sta_mode(){
 
+    iw reg set CN 2>/dev/null
     ifconfig ${WLAN} up ${WLAN_IP}
 
     echo "1" > /proc/sys/net/ipv4/ip_forward
@@ -46,6 +58,7 @@ enable_sta_mode(){
     
 }
 
+clean_wifi
 clean_stage
 enable_wifi
 enable_sta_mode

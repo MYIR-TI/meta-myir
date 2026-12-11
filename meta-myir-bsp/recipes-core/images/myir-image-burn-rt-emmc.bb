@@ -80,4 +80,7 @@ IMAGE_INSTALL += " \
 IMAGE_OVERHEAD_FACTOR = "1.1"
 IMAGE_ROOTFS_EXTRA_SPACE = "0"
 
+# Use GNU coreutils (dd, ls, cp, ...) instead of BusyBox applets.
+IMAGE_INSTALL:append = " coreutils"
+
 export IMAGE_BASENAME = "myir-image-burn-rt-emmc"

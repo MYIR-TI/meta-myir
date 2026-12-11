@@ -159,4 +159,7 @@ myir_disable_tty1_getty() {
 }
 ROOTFS_POSTPROCESS_COMMAND:append = " myir_disable_tty1_getty;"
 
+# Use GNU coreutils (dd, ls, cp, ...) instead of BusyBox applets.
+IMAGE_INSTALL:append = " coreutils"
+
 export IMAGE_BASENAME = "myir-image-emmc"

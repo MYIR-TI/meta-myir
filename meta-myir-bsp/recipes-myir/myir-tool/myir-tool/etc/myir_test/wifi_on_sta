@@ -94,6 +94,8 @@ connect_wifi(){
 	wpa_passphrase ${SSID} ${PASSWD} >> ${WPA_FILE}
     fi
 
+    ifconfig ${WLAN} up 2>/dev/null
+    sleep 1
     wpa_supplicant -B -i ${WLAN} -c ${WPA_FILE} -D ${DRIVER_NAME} >/dev/null 2>&1
 }
 

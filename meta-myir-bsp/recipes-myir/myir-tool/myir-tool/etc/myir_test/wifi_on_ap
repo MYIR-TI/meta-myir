@@ -49,7 +49,11 @@ enable_sta_mode(){
     ifconfig ${WLAN} up ${WLAN_IP}
 
     echo "1" > /proc/sys/net/ipv4/ip_forward
+    sysctl -w net.ipv4.conf.all.rp_filter=0 2>/dev/null
+    sysctl -w net.ipv4.conf.${WLAN}.rp_filter=0 2>/dev/null
     iptables -t nat -A POSTROUTING -s ${WLAN_IP}/24 -o ${ETH} -j MASQUERADE
+    iptables -A FORWARD -i ${WLAN} -o ${ETH} -j ACCEPT
+    iptables -A FORWARD -i ${ETH} -o ${WLAN} -m state --state RELATED,ESTABLISHED -j ACCEPT
 
     sleep 1
 

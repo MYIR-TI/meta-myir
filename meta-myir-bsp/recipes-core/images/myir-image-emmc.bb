@@ -113,6 +113,12 @@ IMAGE_INSTALL += " \
     myir-wifi-modules \
 "
 
+# Workaround for probabilistic reboot panic in btnxpuart_close():
+# unload btnxpuart before bluetooth.service stops.
+IMAGE_INSTALL += " \
+    bt-stop \
+"
+
 # OpenSSH client + sshd replaces dropbear (removed in packagegroup-arago-base).
 IMAGE_INSTALL += " \
     openssh \

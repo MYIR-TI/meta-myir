@@ -131,6 +131,12 @@ IMAGE_INSTALL += " \
     bt-init \
 "
 
+# Workaround for probabilistic reboot panic in btnxpuart_close():
+# unload btnxpuart before bluetooth.service stops.
+IMAGE_INSTALL += " \
+    bt-stop \
+"
+
 myir_bt_policy() {
     if [ -f ${IMAGE_ROOTFS}${sysconfdir}/bluetooth/main.conf ]; then
         sed -i 's/^[# ]*AutoEnable=.*/AutoEnable=false/' \
